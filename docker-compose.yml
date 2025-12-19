@@ -1,0 +1,72 @@
+name: db_containers
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:18-alpine3.23
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres_db
+    ports:
+      - "5431:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - db_network
+    restart: always
+
+  # MariaDB Database
+  mariadb:
+    image: mariadb:12
+    container_name: mariadb_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - db_network
+
+  # Adminer - Database management tool
+  pgadmin4:
+    image: dpage/pgadmin4:9.4
+    container_name: pgadmin4
+    restart: always
+    ports:
+      - "8081:80"
+    networks:
+      - db_network
+    depends_on:
+      - postgres
+    environment:
+      PGADMIN_DEFAULT_EMAIL: root@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: root
+
+  # phpMyAdmin - MySQL/MariaDB management tool
+  phpmyadmin:
+    image: phpmyadmin:5.2.3
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mariadb
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8082:80"
+    networks:
+      - db_network
+    depends_on:
+      - mariadb
+
+volumes:
+  postgres_data:
+  mariadb_data:
+
+networks:
+  db_network:
+    driver: bridge
+
